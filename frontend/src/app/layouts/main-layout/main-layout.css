@@ -1,0 +1,41 @@
+/* Contenedor del menú lateral */
+.menu-lateral {
+  width: 256px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-right: 1px solid var(--color-border);
+  transition: width 0.3s ease;
+}
+
+/* Ocultar el menú hacia la izquierda */
+.menu-lateral.menu-oculto {
+  width: 0;
+  border-right: none;
+}
+
+/* Estilos de los enlaces del menú */
+.enlace-menu {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  color: var(--color-on-surface-variant);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+/* Efecto al pasar el cursor */
+.enlace-menu:hover {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+}
+
+/* Módulo seleccionado */
+.enlace-activo {
+  background-color: var(--color-primary-container);
+  color: var(--color-primary);
+}

@@ -1,0 +1,868 @@
+<div class="min-h-screen bg-background">
+
+  <!-- ==========================================
+       1. BARRA SUPERIOR DEL ADMINISTRADOR
+       ========================================== -->
+
+  <header class="bg-sidebar border-b border-border
+                 px-6 py-4 flex flex-wrap items-center
+                 justify-between gap-3">
+
+    <div class="flex items-center gap-3">
+
+      <div class="bg-primary-container rounded-lg
+                  w-11 h-11 flex items-center justify-center">
+
+        <i class="icon icon-shield-check text-primary text-2xl"></i>
+
+      </div>
+
+      <div>
+
+        <h1 class="text-lg font-bold">
+          Reservation <span class="text-primary">Desk</span>
+        </h1>
+
+        <p class="text-xs text-on-surface-variant">
+          Administración del sistema
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="flex items-center gap-4">
+
+      <span class="text-sm text-on-surface-variant">
+        <i class="icon icon-user-round mr-2"></i>
+        Administrador
+      </span>
+
+      <button
+        type="button"
+        (click)="cerrarSesion()"
+        [disabled]="cerrandoSesion() || guardando()"
+        class="flex items-center gap-2 px-4 py-2
+               rounded-lg border border-error/30
+               text-error hover:bg-error-container
+               transition-colors disabled:opacity-50">
+
+        @if (cerrandoSesion()) {
+
+          <i class="icon icon-loader-circle animate-spin"></i>
+          Cerrando sesión...
+
+        } @else {
+
+          <i class="icon icon-log-out"></i>
+          Cerrar sesión
+
+        }
+
+      </button>
+
+    </div>
+
+  </header>
+
+  <!-- ==========================================
+       2. CONTENIDO PRINCIPAL
+       ========================================== -->
+
+  <main class="max-w-[1600px] mx-auto p-6 flex flex-col gap-4">
+
+    <section>
+
+      <h2 class="text-3xl font-bold">
+        Panel de <span class="text-primary">administración</span>
+      </h2>
+
+      <p class="text-sm text-on-surface-variant mt-2">
+        Gestiona los usuarios del sistema de portería.
+      </p>
+
+    </section>
+
+    <!-- ========================================
+         3. TARJETAS ESTADÍSTICAS
+         ======================================== -->
+
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+      <!-- Total de celadores -->
+
+      <article class="bg-surface border border-border
+                      rounded-lg p-4 flex items-center gap-4">
+
+        <div class="bg-primary-container rounded-lg
+                    w-12 h-12 flex items-center justify-center">
+
+          <i class="icon icon-users text-primary text-2xl"></i>
+
+        </div>
+
+        <div>
+
+          <p class="text-sm text-on-surface-variant">
+            Celadores registrados
+          </p>
+
+          <p class="text-3xl font-bold text-primary">
+            {{ totalCeladores() }}
+          </p>
+
+        </div>
+
+      </article>
+
+      <!-- Celadores activos -->
+
+      <article class="bg-surface border border-border
+                      rounded-lg p-4 flex items-center gap-4">
+
+        <div class="bg-success-container rounded-lg
+                    w-12 h-12 flex items-center justify-center">
+
+          <i class="icon icon-user-check text-success text-2xl"></i>
+
+        </div>
+
+        <div>
+
+          <p class="text-sm text-on-surface-variant">
+            Usuarios activos
+          </p>
+
+          <p class="text-3xl font-bold text-success">
+            {{ totalActivos() }}
+          </p>
+
+        </div>
+
+      </article>
+
+      <!-- Celadores provisionales -->
+
+      <article class="bg-surface border border-border
+                      rounded-lg p-4 flex items-center gap-4">
+
+        <div class="bg-warning-container rounded-lg
+                    w-12 h-12 flex items-center justify-center">
+
+          <i class="icon icon-clock text-warning text-2xl"></i>
+
+        </div>
+
+        <div>
+
+          <p class="text-sm text-on-surface-variant">
+            Provisionales por revisar
+          </p>
+
+          <p class="text-3xl font-bold text-warning">
+            {{ totalProvisionales() }}
+          </p>
+
+        </div>
+
+      </article>
+
+    </section>
+
+    <!-- ========================================
+         4. MENSAJES DEL SISTEMA
+         ======================================== -->
+
+    @if (mensajeExito()) {
+
+      <div role="status"
+           class="bg-success-container border border-success/30
+                  rounded-lg p-3 text-success text-sm">
+
+        <i class="icon icon-check-circle mr-2"></i>
+
+        {{ mensajeExito() }}
+
+      </div>
+
+    }
+
+    @if (mensajeError() && !formularioAbierto()) {
+
+      <div role="alert"
+           class="bg-error-container border border-error/30
+                  rounded-lg p-3 text-error text-sm">
+
+        <i class="icon icon-alert-circle mr-2"></i>
+
+        {{ mensajeError() }}
+
+      </div>
+
+    }
+
+    <!-- ========================================
+         5. GESTIÓN DE USUARIOS
+         ======================================== -->
+
+    <section class="bg-surface border border-border
+                    rounded-lg overflow-hidden min-w-0">
+
+      <div class="p-4 flex flex-wrap items-center
+                  justify-between gap-3">
+
+        <h2 class="text-lg font-semibold">
+
+          <i class="icon icon-users text-primary mr-2"></i>
+          Gestión de usuarios
+
+        </h2>
+
+        <div class="flex items-center gap-2">
+
+          <!-- Actualizar listado -->
+
+          <button
+            type="button"
+            (click)="cargarUsuarios()"
+            [disabled]="cargando() || guardando()"
+            aria-label="Actualizar usuarios"
+            title="Actualizar usuarios"
+            class="border border-border rounded-lg
+                   px-3 py-2 hover:text-primary
+                   cursor-pointer disabled:opacity-50">
+
+            <i class="icon icon-refresh-cw"
+               [class.animate-spin]="cargando()"></i>
+
+          </button>
+
+          <!-- Crear celador -->
+
+          <button
+            type="button"
+            (click)="abrirFormulario()"
+            [disabled]="guardando()"
+            class="bg-primary text-on-primary rounded-lg
+                   px-4 py-2 font-semibold cursor-pointer
+                   disabled:opacity-50">
+
+            <i class="icon icon-user-plus mr-2"></i>
+            Nuevo celador
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- ======================================
+           6. FILTROS Y BUSCADOR
+           ====================================== -->
+
+      <div class="px-4 pb-4 flex flex-col gap-3">
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+
+          <button
+            type="button"
+            (click)="seleccionarFiltro('todos')"
+            [class.bg-primary-container]="filtro() === 'todos'"
+            [class.text-primary]="filtro() === 'todos'"
+            class="border border-border rounded-lg p-2 cursor-pointer">
+
+            Todos
+
+          </button>
+
+          <button
+            type="button"
+            (click)="seleccionarFiltro('activos')"
+            [class.bg-primary-container]="filtro() === 'activos'"
+            [class.text-primary]="filtro() === 'activos'"
+            class="border border-border rounded-lg p-2 cursor-pointer">
+
+            Activos
+
+          </button>
+
+          <button
+            type="button"
+            (click)="seleccionarFiltro('inactivos')"
+            [class.bg-primary-container]="filtro() === 'inactivos'"
+            [class.text-primary]="filtro() === 'inactivos'"
+            class="border border-border rounded-lg p-2 cursor-pointer">
+
+            Inactivos
+
+          </button>
+
+          <button
+            type="button"
+            (click)="seleccionarFiltro('provisionales')"
+            [class.bg-primary-container]="filtro() === 'provisionales'"
+            [class.text-primary]="filtro() === 'provisionales'"
+            class="border border-border rounded-lg p-2 cursor-pointer">
+
+            Provisionales
+
+          </button>
+
+        </div>
+
+        <!-- Buscador funcional -->
+
+        <div class="relative">
+
+          <i class="icon icon-search absolute left-3
+                    top-1/2 -translate-y-1/2
+                    text-on-surface-variant"></i>
+
+          <input
+            type="search"
+            aria-label="Buscar celador"
+            placeholder="Buscar por nombre, teléfono o correo..."
+            [ngModel]="busqueda()"
+            (ngModelChange)="busqueda.set($event)"
+            class="w-full bg-background border border-border
+                   rounded-lg py-2 pl-10 pr-3 outline-none
+                   focus:border-primary">
+
+        </div>
+
+      </div>
+
+      <!-- ======================================
+           7. TABLA DE USUARIOS
+           ====================================== -->
+
+      <div class="max-h-64 overflow-auto border-t border-border">
+
+        <table class="w-full min-w-[1000px]
+                      text-sm text-left whitespace-nowrap">
+
+          <thead class="bg-sidebar text-on-surface-variant
+                        sticky top-0 z-10">
+
+            <tr>
+
+              <th class="p-3">ID</th>
+              <th class="p-3">Nombre completo</th>
+              <th class="p-3">Teléfono</th>
+              <th class="p-3">Correo electrónico</th>
+              <th class="p-3">Rol</th>
+              <th class="p-3">Estado</th>
+              <th class="p-3">Acciones</th>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            <!-- Estado de carga -->
+
+            @if (cargando()) {
+
+              <tr>
+
+                <td colspan="7"
+                    class="p-6 text-center text-on-surface-variant">
+
+                  <i class="icon icon-loader-circle
+                            animate-spin text-primary text-2xl"></i>
+
+                  <p class="mt-2">
+                    Consultando usuarios...
+                  </p>
+
+                </td>
+
+              </tr>
+
+            } @else {
+
+              <!-- Recorrer los usuarios reales -->
+
+              @for (usuario of usuariosFiltrados();
+                    track usuario.idUsuario) {
+
+                <tr class="border-b border-border
+                           hover:bg-surface-elevated">
+
+                  <!-- ID -->
+
+                  <td class="p-3 font-mono text-primary">
+
+                    {{ usuario.idUsuario }}
+
+                  </td>
+
+                  <!-- Nombre -->
+
+                  <td class="p-3">
+
+                    <div class="flex items-center gap-3">
+
+                      <div class="bg-primary-container
+                                  w-9 h-9 rounded-full
+                                  flex items-center justify-center">
+
+                        <i class="icon icon-user-round text-primary"></i>
+
+                      </div>
+
+                      <span class="font-medium">
+                        {{ usuario.nombre }}
+                      </span>
+
+                    </div>
+
+                  </td>
+
+                  <!-- Teléfono -->
+
+                  <td class="p-3">
+
+                    {{ usuario.telefono || 'Sin registrar' }}
+
+                  </td>
+
+                  <!-- Correo -->
+
+                  <td class="p-3">
+
+                    {{ usuario.correo || 'Sin registrar' }}
+
+                  </td>
+
+                  <!-- Rol -->
+
+                  <td class="p-3">
+
+                    Celador
+
+                  </td>
+
+                  <!-- Estado -->
+
+                  <td class="p-3">
+
+                    @switch (usuario.estadoUsuario.toLowerCase()) {
+
+                      @case ('activo') {
+
+                        <span class="bg-success-container
+                                     text-success rounded-full
+                                     px-3 py-1 text-xs font-medium">
+
+                          Activo
+
+                        </span>
+
+                      }
+
+                      @case ('inactivo') {
+
+                        <span class="bg-error-container
+                                     text-error rounded-full
+                                     px-3 py-1 text-xs font-medium">
+
+                          Inactivo
+
+                        </span>
+
+                      }
+
+                      @case ('pendiente') {
+
+                        <span class="bg-warning-container
+                                     text-warning rounded-full
+                                     px-3 py-1 text-xs font-medium">
+
+                          Provisional
+
+                        </span>
+
+                      }
+
+                      @default {
+
+                        <span class="text-on-surface-variant">
+
+                          {{ usuario.estadoUsuario }}
+
+                        </span>
+
+                      }
+
+                    }
+
+                  </td>
+
+                  <!-- Acciones disponibles -->
+
+                  <td class="p-3">
+
+                    <div class="flex items-center gap-2">
+
+                      <!-- Editar -->
+
+                      <button
+                        type="button"
+                        (click)="editarUsuario(usuario)"
+                        [disabled]="guardando()"
+                        title="Editar celador"
+                        aria-label="Editar celador"
+                        class="p-2 rounded-lg border border-border
+                               text-info hover:bg-info-container
+                               cursor-pointer disabled:opacity-50">
+
+                        <i class="icon icon-pencil"></i>
+
+                      </button>
+
+                      <!-- Aprobar provisional -->
+
+                      @if (usuario.estadoUsuario.toLowerCase()
+                           === 'pendiente') {
+
+                        <button
+                          type="button"
+                          (click)="aprobarCelador(usuario)"
+                          [disabled]="guardando()"
+                          title="Aprobar celador"
+                          class="px-3 py-2 rounded-lg
+                                 bg-success-container text-success
+                                 cursor-pointer disabled:opacity-50">
+
+                          <i class="icon icon-check mr-1"></i>
+                          Aprobar
+
+                        </button>
+
+                      }
+
+                      <!-- Deshabilitar activo -->
+
+                      @if (usuario.estadoUsuario.toLowerCase()
+                           === 'activo') {
+
+                        <button
+                          type="button"
+                          (click)="deshabilitarCelador(usuario)"
+                          [disabled]="guardando()"
+                          title="Deshabilitar celador"
+                          aria-label="Deshabilitar celador"
+                          class="p-2 rounded-lg border border-error/30
+                                 text-error hover:bg-error-container
+                                 cursor-pointer disabled:opacity-50">
+
+                          <i class="icon icon-user-x"></i>
+
+                        </button>
+
+                      }
+
+                      <!-- Habilitar inactivo -->
+
+                      @if (usuario.estadoUsuario.toLowerCase()
+                           === 'inactivo') {
+
+                        <button
+                          type="button"
+                          (click)="habilitarCelador(usuario)"
+                          [disabled]="guardando()"
+                          title="Habilitar celador"
+                          aria-label="Habilitar celador"
+                          class="p-2 rounded-lg border border-success/30
+                                 text-success hover:bg-success-container
+                                 cursor-pointer disabled:opacity-50">
+
+                          <i class="icon icon-user-check"></i>
+
+                        </button>
+
+                      }
+
+                    </div>
+
+                  </td>
+
+                </tr>
+
+              } @empty {
+
+                <tr>
+
+                  <td colspan="7"
+                      class="p-6 text-center text-on-surface-variant">
+
+                    <i class="icon icon-users text-3xl"></i>
+
+                    <p class="mt-2">
+
+                      No hay celadores que coincidan
+                      con la búsqueda.
+
+                    </p>
+
+                  </td>
+
+                </tr>
+
+              }
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- Pie de la tabla -->
+
+      <div class="border-t border-border p-3
+                  text-xs text-on-surface-variant">
+
+        {{ usuariosFiltrados().length }} usuarios encontrados
+
+      </div>
+
+    </section>
+
+  </main>
+
+</div>
+
+<!-- ============================================
+     8. FORMULARIO DE CREACIÓN Y EDICIÓN
+     ============================================ -->
+
+@if (formularioAbierto()) {
+
+  <div class="fixed inset-0 z-50 bg-black/70
+              backdrop-blur-sm flex items-center
+              justify-center p-4">
+
+    <section
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-formulario"
+      class="bg-surface border border-border
+             rounded-xl w-full max-w-md
+             max-h-[90vh] overflow-y-auto shadow-2xl">
+
+      <!-- Encabezado -->
+
+      <div class="p-4 border-b border-border
+                  flex items-center justify-between">
+
+        <h2 id="titulo-formulario"
+            class="text-lg font-semibold">
+
+          @if (usuarioEditando()) {
+
+            <i class="icon icon-pencil text-primary mr-2"></i>
+            Editar celador
+
+          } @else {
+
+            <i class="icon icon-user-plus text-primary mr-2"></i>
+            Registrar nuevo celador
+
+          }
+
+        </h2>
+
+        <button
+          type="button"
+          (click)="cerrarFormulario()"
+          [disabled]="guardando()"
+          aria-label="Cerrar formulario"
+          class="p-2 cursor-pointer hover:text-error
+                 disabled:opacity-50">
+
+          <i class="icon icon-x"></i>
+
+        </button>
+
+      </div>
+
+      <!-- Formulario conectado -->
+
+      <form
+        (ngSubmit)="guardarUsuario()"
+        class="p-5 flex flex-col gap-4">
+
+        <!-- Nombre completo -->
+
+        <div>
+
+          <label for="nombre" class="block text-sm mb-2">
+
+            Nombre completo
+            <span class="text-error">*</span>
+
+          </label>
+
+          <input
+            id="nombre"
+            name="nombre"
+            type="text"
+            [(ngModel)]="nombre"
+            maxlength="100"
+            required
+            placeholder="Nombres y apellidos del celador"
+            class="w-full bg-background border border-border
+                   rounded-lg p-3 outline-none focus:border-primary">
+
+        </div>
+
+        <!-- Teléfono -->
+
+        <div>
+
+          <label for="telefono" class="block text-sm mb-2">
+
+            Teléfono
+
+          </label>
+
+          <input
+            id="telefono"
+            name="telefono"
+            type="tel"
+            [(ngModel)]="telefono"
+            maxlength="20"
+            placeholder="Número de teléfono (opcional)"
+            class="w-full bg-background border border-border
+                   rounded-lg p-3 outline-none focus:border-primary">
+
+        </div>
+
+        <!-- Correo electrónico -->
+
+        <div>
+
+          <label for="correo" class="block text-sm mb-2">
+
+            Correo electrónico
+
+          </label>
+
+          <input
+            id="correo"
+            name="correo"
+            type="email"
+            [(ngModel)]="correo"
+            maxlength="100"
+            placeholder="Correo electrónico (opcional)"
+            class="w-full bg-background border border-border
+                   rounded-lg p-3 outline-none focus:border-primary">
+
+        </div>
+
+        <!-- Rol asignado -->
+
+        <div>
+
+          <label for="rol" class="block text-sm mb-2">
+
+            Rol asignado
+
+          </label>
+
+          <input
+            id="rol"
+            type="text"
+            value="Celador"
+            readonly
+            class="w-full bg-background border border-border
+                   rounded-lg p-3 text-on-surface-variant">
+
+        </div>
+
+        <!-- Información -->
+
+        <div class="bg-info-container border border-info/30
+                    rounded-lg p-3 flex items-start gap-3">
+
+          <i class="icon icon-info text-info text-xl"></i>
+
+          <p class="text-xs text-info">
+
+            Los celadores no requieren contraseña.
+            El estado de la cuenta se administra
+            desde la tabla de usuarios.
+
+          </p>
+
+        </div>
+
+        <!-- Mensajes de error -->
+
+        @if (mensajeError()) {
+
+          <div role="alert"
+               class="bg-error-container border border-error/30
+                      rounded-lg p-3 text-error text-sm">
+
+            <i class="icon icon-alert-circle mr-2"></i>
+
+            {{ mensajeError() }}
+
+          </div>
+
+        }
+
+        <!-- Botones del formulario -->
+
+        <div class="flex gap-3">
+
+          <button
+            type="button"
+            (click)="cerrarFormulario()"
+            [disabled]="guardando()"
+            class="flex-1 border border-border rounded-lg
+                   p-3 cursor-pointer hover:border-primary
+                   disabled:opacity-50">
+
+            Cancelar
+
+          </button>
+
+          <button
+            type="submit"
+            [disabled]="guardando() || !nombre.trim()"
+            class="flex-1 bg-primary text-on-primary
+                   rounded-lg p-3 font-semibold
+                   cursor-pointer disabled:opacity-50">
+
+            @if (guardando()) {
+
+              <i class="icon icon-loader-circle
+                        animate-spin mr-2"></i>
+
+              Guardando...
+
+            } @else {
+
+              <i class="icon icon-save mr-2"></i>
+
+              Guardar
+
+            }
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+  </div>
+
+}

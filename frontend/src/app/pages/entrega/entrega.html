@@ -1,0 +1,194 @@
+<div class="flex flex-col gap-4">
+
+  <!-- Encabezado -->
+  <section class="hidden md:block">
+    <h1 class="text-3xl font-bold">
+      Registrar <span class="text-primary">entrega</span>
+    </h1>
+
+    <p class="text-on-surface-variant mt-2 text-sm">
+      Gestiona la entrega de paquetes y correspondencia.
+    </p>
+  </section>
+
+  <!-- Pestañas principales -->
+  <section class="flex gap-2 bg-sidebar border border-border
+                  rounded-lg p-2">
+
+    <button
+      type="button"
+      (click)="seleccionarEnvio('paquete')"
+      [class.bg-primary-container]="tipoEnvio() === 'paquete'"
+      [class.text-primary]="tipoEnvio() === 'paquete'"
+      class="flex-1 p-3 rounded-md cursor-pointer font-medium">
+
+      <i class="icon icon-package mr-2"></i>
+      Paquete
+
+    </button>
+
+    <button
+      type="button"
+      (click)="seleccionarEnvio('correspondencia')"
+      [class.bg-primary-container]="tipoEnvio() === 'correspondencia'"
+      [class.text-primary]="tipoEnvio() === 'correspondencia'"
+      class="flex-1 p-3 rounded-md cursor-pointer font-medium">
+
+      <i class="icon icon-mail mr-2"></i>
+      Correspondencia
+
+    </button>
+
+  </section>
+
+  <!-- Panel de entrega -->
+  <section class="bg-surface border border-border
+                  rounded-lg p-5 flex flex-col gap-4">
+
+    <h2 class="text-xl font-semibold">
+      Método de entrega
+    </h2>
+
+    <!-- Métodos disponibles para paquetes -->
+    @if (tipoEnvio() === 'paquete') {
+
+      <div class="flex gap-3">
+
+        <button
+          type="button"
+          (click)="seleccionarMetodo('qr')"
+          [class.bg-primary-container]="metodoEntrega() === 'qr'"
+          [class.text-primary]="metodoEntrega() === 'qr'"
+          class="flex-1 border border-border rounded-lg
+                 p-3 cursor-pointer">
+
+          <i class="icon icon-qr-code mr-2"></i>
+          Escanear QR
+
+        </button>
+
+        <button
+          type="button"
+          (click)="seleccionarMetodo('manual')"
+          [class.bg-primary-container]="metodoEntrega() === 'manual'"
+          [class.text-primary]="metodoEntrega() === 'manual'"
+          class="flex-1 border border-border rounded-lg
+                 p-3 cursor-pointer">
+
+          <i class="icon icon-search mr-2"></i>
+          Búsqueda manual
+
+        </button>
+
+      </div>
+
+    }
+
+    <!-- Distribución en dos columnas -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+      <!-- Columna izquierda -->
+      <div class="flex flex-col gap-3">
+
+        <!-- Lectura de código QR -->
+        @if (tipoEnvio() === 'paquete' &&
+             metodoEntrega() === 'qr') {
+
+          <div class="bg-background border-2 border-dashed
+                      border-border rounded-lg min-h-40
+                      flex flex-col items-center
+                      justify-center gap-3 p-4">
+
+            <i class="icon icon-scan-qr-code text-primary"
+               style="font-size: 48px;"></i>
+
+            <p class="font-medium">
+              Escanear código QR
+            </p>
+
+            <button type="button" disabled
+                    class="bg-primary-container text-primary
+                           rounded-md px-4 py-2
+                           disabled:opacity-50">
+
+              <i class="icon icon-camera mr-2"></i>
+              Activar cámara
+
+            </button>
+
+          </div>
+
+        } @else {
+
+          <!-- Búsqueda manual -->
+          <div>
+
+            <label for="apartamento-entrega"
+                   class="block text-sm mb-2">
+              Interior y apartamento
+            </label>
+
+            <input
+              id="apartamento-entrega"
+              type="text"
+              maxlength="4"
+              inputmode="numeric"
+              placeholder="Ej: 3501"
+              class="w-full bg-background border border-border
+                     rounded-lg p-3 outline-none
+                     focus:border-primary">
+
+          </div>
+
+          <button type="button" disabled
+                  class="bg-primary-container text-primary
+                         rounded-lg p-3 font-medium
+                         disabled:opacity-50">
+
+            <i class="icon icon-search mr-2"></i>
+            Buscar envíos pendientes
+
+          </button>
+
+        }
+
+      </div>
+
+      <!-- Columna derecha: resultados -->
+      <div class="bg-background border border-border
+                  rounded-lg p-4 flex flex-col gap-3">
+
+        <h3 class="font-semibold">
+          Información del envío
+        </h3>
+
+        <div class="flex-1 min-h-28 flex flex-col
+                    items-center justify-center gap-3
+                    text-on-surface-variant">
+
+          <i class="icon icon-inbox"
+             style="font-size: 32px;"></i>
+
+          <p class="text-sm text-center">
+            No hay envíos seleccionados
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Confirmar entrega -->
+    <button type="button" disabled
+            class="bg-primary text-on-primary rounded-lg
+                   p-3 font-semibold disabled:opacity-50">
+
+      <i class="icon icon-package-check mr-2"></i>
+      Confirmar entrega
+
+    </button>
+
+  </section>
+
+</div>

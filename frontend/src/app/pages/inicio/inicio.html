@@ -1,0 +1,446 @@
+<div class="flex flex-col gap-6">
+
+  <!-- Encabezado del módulo -->
+  <section class="flex items-center justify-between gap-4">
+
+    <div>
+
+      <h1 class="text-3xl font-bold">
+        Panel de <span class="text-primary">control</span>
+      </h1>
+
+      <p class="text-on-surface-variant mt-2 text-sm">
+        Supervisa la recepción y entrega de paquetería
+        en los 8 interiores.
+      </p>
+
+    </div>
+
+    <!-- Actualizar todo el dashboard -->
+    <button
+      type="button"
+      (click)="actualizarDashboard()"
+      [disabled]="cargando() || cargandoRegistros()"
+      class="bg-surface border border-border rounded-lg
+             px-4 py-2 text-primary cursor-pointer
+             hover:border-primary disabled:opacity-50">
+
+      <i class="icon icon-refresh-cw"
+         [class.animate-spin]="cargando() || cargandoRegistros()">
+      </i>
+
+      <span class="hidden sm:inline ml-2">
+        Actualizar
+      </span>
+
+    </button>
+
+  </section>
+
+  <!-- Error de estadísticas -->
+  @if (mensajeError()) {
+
+    <div role="alert"
+         class="bg-error-container border border-error/30
+                rounded-lg p-3 text-error text-sm">
+
+      <i class="icon icon-alert-circle mr-2"></i>
+
+      {{ mensajeError() }}
+
+    </div>
+
+  }
+
+  <!-- Tarjetas de estadísticas -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+    <!-- Total recibidos -->
+    <article class="bg-surface border border-border
+                    rounded-lg p-6 hover:border-primary/50
+                    transition-colors">
+
+      <div class="flex justify-between items-center">
+
+        <h2 class="text-on-surface-variant text-xs uppercase">
+          Total recibidos
+        </h2>
+
+        <div class="p-3 rounded-md bg-primary-container
+                    text-primary">
+
+          <i class="icon icon-package text-xl"></i>
+
+        </div>
+
+      </div>
+
+      <p class="text-4xl font-bold mt-4">
+
+        {{ cargando() ? '...' : (estadisticas()?.totalRecibidos ?? '--') }}
+
+      </p>
+
+      <p class="text-primary text-xs mt-2">
+        Total de registros
+      </p>
+
+      <div class="mt-4 pt-3 border-t border-border
+                  flex flex-col gap-2 text-xs">
+
+        <div class="flex justify-between">
+
+          <span class="text-on-surface-variant">
+            Paquetes
+          </span>
+
+          <span class="font-semibold">
+            {{ estadisticas()?.totalPaquetes ?? '--' }}
+          </span>
+
+        </div>
+
+        <div class="flex justify-between">
+
+          <span class="text-on-surface-variant">
+            Correspondencia
+          </span>
+
+          <span class="font-semibold">
+            {{ estadisticas()?.totalCorrespondencia ?? '--' }}
+          </span>
+
+        </div>
+
+      </div>
+
+    </article>
+
+    <!-- Pendientes -->
+    <article class="bg-surface border border-border
+                    rounded-lg p-6 hover:border-warning/50
+                    transition-colors">
+
+      <div class="flex justify-between items-center">
+
+        <h2 class="text-on-surface-variant text-xs uppercase">
+          Pendientes
+        </h2>
+
+        <div class="p-3 rounded-md bg-warning-container
+                    text-warning">
+
+          <i class="icon icon-clock text-xl"></i>
+
+        </div>
+
+      </div>
+
+      <p class="text-4xl font-bold mt-4">
+
+        {{ cargando() ? '...' : (estadisticas()?.totalPendientes ?? '--') }}
+
+      </p>
+
+      <p class="text-warning text-xs mt-2">
+        Pendientes de entrega
+      </p>
+
+      <div class="mt-4 pt-3 border-t border-border
+                  flex flex-col gap-2 text-xs">
+
+        <div class="flex justify-between">
+
+          <span class="text-on-surface-variant">
+            Paquetes
+          </span>
+
+          <span class="font-semibold">
+            {{ estadisticas()?.paquetesPendientes ?? '--' }}
+          </span>
+
+        </div>
+
+        <div class="flex justify-between">
+
+          <span class="text-on-surface-variant">
+            Correspondencia
+          </span>
+
+          <span class="font-semibold">
+            {{ estadisticas()?.correspondenciaPendiente ?? '--' }}
+          </span>
+
+        </div>
+
+      </div>
+
+    </article>
+
+    <!-- Entregados -->
+    <article class="bg-surface border border-border
+                    rounded-lg p-6 hover:border-success/50
+                    transition-colors">
+
+      <div class="flex justify-between items-center">
+
+        <h2 class="text-on-surface-variant text-xs uppercase">
+          Entregados
+        </h2>
+
+        <div class="p-3 rounded-md bg-success-container
+                    text-success">
+
+          <i class="icon icon-package-check text-xl"></i>
+
+        </div>
+
+      </div>
+
+      <p class="text-4xl font-bold mt-4">
+
+        {{ cargando() ? '...' : (estadisticas()?.totalEntregados ?? '--') }}
+
+      </p>
+
+      <p class="text-success text-xs mt-2">
+        Entregas realizadas
+      </p>
+
+      <div class="mt-4 pt-3 border-t border-border
+                  flex flex-col gap-2 text-xs">
+
+        <div class="flex justify-between">
+
+          <span class="text-on-surface-variant">
+            Paquetes
+          </span>
+
+          <span class="font-semibold">
+            {{ estadisticas()?.paquetesEntregados ?? '--' }}
+          </span>
+
+        </div>
+
+        <div class="flex justify-between">
+
+          <span class="text-on-surface-variant">
+            Correspondencia
+          </span>
+
+          <span class="font-semibold">
+            {{ estadisticas()?.correspondenciaEntregada ?? '--' }}
+          </span>
+
+        </div>
+
+      </div>
+
+    </article>
+
+  </section>
+
+  <!-- Tabla de registros recientes -->
+  <section class="bg-surface border border-border
+                  rounded-lg overflow-hidden">
+
+    <!-- Encabezado de la tabla -->
+    <div class="p-5 border-b border-border
+                flex items-center justify-between">
+
+      <div class="flex items-center gap-3">
+
+        <i class="icon icon-list text-primary text-xl"></i>
+
+        <h2 class="text-lg font-semibold">
+          Registros recientes
+        </h2>
+
+      </div>
+
+      <span class="text-xs text-on-surface-variant">
+        Últimos {{ registrosRecientes().length }} registros
+      </span>
+
+    </div>
+
+    <!-- Tabla con desplazamiento interno -->
+    <div class="overflow-auto max-h-64">
+
+      <table class="w-full text-sm text-left whitespace-nowrap">
+
+        <thead class="bg-sidebar text-on-surface-variant
+                      sticky top-0 z-10">
+
+          <tr>
+            <th class="p-4">Apartamento</th>
+            <th class="p-4">Tipo de envío</th>
+            <th class="p-4">Fecha de recepción</th>
+            <th class="p-4">Recibido por</th>
+            <th class="p-4">Estado</th>
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          <!-- Cargando registros -->
+          @if (cargandoRegistros()) {
+
+            <tr>
+
+              <td colspan="5"
+                  class="p-10 text-center text-on-surface-variant">
+
+                <i class="icon icon-loader-circle
+                          animate-spin text-3xl text-primary">
+                </i>
+
+                <p class="mt-3">
+                  Consultando registros...
+                </p>
+
+              </td>
+
+            </tr>
+
+          } @else if (errorRegistros()) {
+
+            <!-- Error de conexión -->
+            <tr>
+
+              <td colspan="5"
+                  class="p-10 text-center text-error">
+
+                <i class="icon icon-alert-circle text-3xl"></i>
+
+                <p class="mt-3">
+                  {{ errorRegistros() }}
+                </p>
+
+              </td>
+
+            </tr>
+
+          } @else {
+
+            <!-- Registros reales de PostgreSQL -->
+            @for (registro of registrosRecientes();
+                  track $index) {
+
+              <tr class="border-b border-border
+                         hover:bg-surface-elevated
+                         transition-colors">
+
+                <!-- Apartamento -->
+                <td class="p-4 font-semibold text-primary">
+
+                  {{ registro.codigoApto }}
+
+                </td>
+
+                <!-- Tipo de envío -->
+                <td class="p-4">
+
+                  @if (registro.tipoRegistro === 'Paquete') {
+
+                    <i class="icon icon-package
+                              text-primary mr-2"></i>
+
+                  } @else {
+
+                    <i class="icon icon-mail
+                              text-info mr-2"></i>
+
+                  }
+
+                  {{ registro.tipoRegistro }}
+
+                </td>
+
+                <!-- Fecha de recepción -->
+                <td class="p-4 text-on-surface-variant">
+
+                  {{ registro.fechaRecibido | date:'dd/MM/yyyy HH:mm' }}
+
+                </td>
+
+                <!-- Celador que recibió -->
+                <td class="p-4">
+
+                  {{ registro.nombreCeladorRecibido || 'Sin registro' }}
+
+                </td>
+
+                <!-- Estado del envío -->
+                <td class="p-4">
+
+                  @if (registro.estado === 'Entregado') {
+
+                    <span class="inline-flex items-center gap-2
+                                 bg-success-container text-success
+                                 rounded-full px-3 py-1 text-xs">
+
+                      <i class="icon icon-check-circle"></i>
+
+                      Entregado
+
+                    </span>
+
+                  } @else if (registro.estado === 'Pendiente') {
+
+                    <span class="inline-flex items-center gap-2
+                                 bg-warning-container text-warning
+                                 rounded-full px-3 py-1 text-xs">
+
+                      <i class="icon icon-clock"></i>
+
+                      Pendiente
+
+                    </span>
+
+                  } @else {
+
+                    <span class="text-on-surface-variant">
+
+                      {{ registro.estado }}
+
+                    </span>
+
+                  }
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <!-- No existen registros -->
+              <tr>
+
+                <td colspan="5"
+                    class="p-12 text-center text-on-surface-variant">
+
+                  <i class="icon icon-inbox text-4xl"></i>
+
+                  <p class="mt-3">
+                    No hay registros disponibles
+                  </p>
+
+                </td>
+
+              </tr>
+
+            }
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+</div>

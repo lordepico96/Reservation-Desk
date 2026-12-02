@@ -1,0 +1,532 @@
+<div class="flex flex-col gap-4">
+
+  <!-- ==========================================
+       1. ENCABEZADO
+       ========================================== -->
+
+  <section class="hidden md:block">
+
+    <h1 class="text-3xl font-bold">
+      Selección de <span class="text-primary">usuario</span>
+    </h1>
+
+    <p class="text-on-surface-variant mt-2 text-sm">
+      Selecciona el celador responsable de las operaciones.
+    </p>
+
+  </section>
+
+  <!-- ==========================================
+       2. INFORMACIÓN DEL CELADOR ACTIVO
+       ========================================== -->
+
+  <section class="bg-surface border border-border
+                  rounded-lg p-4 flex items-center
+                  justify-between gap-4">
+
+    <div class="flex items-center gap-4">
+
+      <div class="bg-primary-container rounded-full
+                  w-12 h-12 flex items-center justify-center">
+
+        <i class="icon icon-user-check text-primary text-2xl"></i>
+
+      </div>
+
+      <div>
+
+        <p class="text-sm text-on-surface-variant">
+          Celador activo
+        </p>
+
+        <p class="text-lg font-semibold">
+
+          {{ turnoActual()?.nombre || 'Sin seleccionar' }}
+
+        </p>
+
+      </div>
+
+    </div>
+
+    <!-- Tiempo restante de la sesión -->
+
+    <div class="text-right">
+
+      <p class="text-xs text-on-surface-variant">
+        Tiempo restante
+      </p>
+
+      <p class="text-2xl font-mono font-bold text-primary">
+
+        @if (turnoActual()) {
+
+          {{ tiempoRestante() }}
+
+        } @else {
+
+          --:--:--
+
+        }
+
+      </p>
+
+    </div>
+
+  </section>
+
+  <!-- ==========================================
+       3. MENSAJES DEL SISTEMA
+       ========================================== -->
+
+  @if (mensajeExito()) {
+
+    <div role="status"
+         class="bg-success-container border border-success/30
+                rounded-lg p-3 text-success text-sm">
+
+      <i class="icon icon-check-circle mr-2"></i>
+
+      {{ mensajeExito() }}
+
+    </div>
+
+  }
+
+  @if (mensajeError() && !provisionalAbierto()) {
+
+    <div role="alert"
+         class="bg-error-container border border-error/30
+                rounded-lg p-3 text-error text-sm">
+
+      <i class="icon icon-alert-circle mr-2"></i>
+
+      {{ mensajeError() }}
+
+    </div>
+
+  }
+
+  <!-- ==========================================
+       4. CELADORES DISPONIBLES
+       ========================================== -->
+
+  <section class="flex flex-col gap-3">
+
+    <div class="flex items-center justify-between">
+
+      <h2 class="text-lg font-semibold">
+
+        <i class="icon icon-users text-primary mr-2"></i>
+        Celadores disponibles
+
+      </h2>
+
+      <!-- Actualizar listado -->
+
+      <button
+        type="button"
+        (click)="cargarCeladores()"
+        [disabled]="cargando() || seleccionando()"
+        title="Actualizar celadores"
+        aria-label="Actualizar celadores"
+        class="border border-border rounded-lg
+               px-3 py-2 hover:text-primary
+               cursor-pointer disabled:opacity-50">
+
+        <i class="icon icon-refresh-cw"
+           [class.animate-spin]="cargando()"></i>
+
+      </button>
+
+    </div>
+
+    <!-- Consultando datos -->
+
+    @if (cargando()) {
+
+      <div class="bg-surface border border-border
+                  rounded-lg p-6 text-center">
+
+        <i class="icon icon-loader-circle animate-spin
+                  text-primary text-3xl"></i>
+
+        <p class="text-on-surface-variant mt-2">
+          Consultando celadores...
+        </p>
+
+      </div>
+
+    } @else {
+
+      <!-- Tarjetas de usuarios reales -->
+
+      <div class="grid grid-cols-1 sm:grid-cols-2
+                  lg:grid-cols-3 gap-4">
+
+        @for (celador of celadores(); track celador.idUsuario) {
+
+          <article
+            [class.border-primary]="
+              turnoActual()?.idUsuario === celador.idUsuario
+            "
+            class="bg-surface border border-border
+                   rounded-lg p-4 flex flex-col
+                   items-center gap-3
+                   hover:border-primary transition-colors">
+
+            <!-- Icono del usuario -->
+
+            <div class="bg-primary-container rounded-full
+                        w-16 h-16 flex items-center
+                        justify-center">
+
+              <i class="icon icon-user-round text-primary"
+                 style="font-size: 32px;"></i>
+
+            </div>
+
+            <!-- Nombre del usuario -->
+
+            <div class="text-center">
+
+              <h3 class="font-semibold">
+
+                {{ celador.nombre }}
+
+              </h3>
+
+              <p class="text-xs text-on-surface-variant mt-1">
+                Celador
+              </p>
+
+            </div>
+
+            <!-- Celador seleccionado -->
+
+            @if (
+              turnoActual()?.idUsuario === celador.idUsuario
+            ) {
+
+              <button
+                type="button"
+                disabled
+                class="w-full bg-success-container text-success
+                       rounded-lg p-2 font-medium">
+
+                <i class="icon icon-user-check mr-2"></i>
+                Seleccionado
+
+              </button>
+
+            } @else {
+
+              <!-- Seleccionar otro celador -->
+
+              <button
+                type="button"
+                (click)="seleccionarCelador(celador)"
+                [disabled]="seleccionando() || registrando()"
+                class="w-full bg-primary-container text-primary
+                       rounded-lg p-2 font-medium cursor-pointer
+                       hover:bg-primary hover:text-on-primary
+                       transition-colors disabled:opacity-50">
+
+                @if (seleccionando()) {
+
+                  <i class="icon icon-loader-circle
+                            animate-spin mr-2"></i>
+
+                  Seleccionando...
+
+                } @else {
+
+                  <i class="icon icon-check mr-2"></i>
+                  Seleccionar
+
+                }
+
+              </button>
+
+            }
+
+          </article>
+
+        } @empty {
+
+          <div class="col-span-full bg-surface border border-border
+                      rounded-lg p-6 text-center">
+
+            <i class="icon icon-users
+                      text-on-surface-variant text-3xl"></i>
+
+            <p class="text-on-surface-variant mt-2">
+              No hay celadores disponibles.
+            </p>
+
+          </div>
+
+        }
+
+      </div>
+
+    }
+
+  </section>
+
+  <!-- ==========================================
+       5. REGISTRO DE USUARIO PROVISIONAL
+       ========================================== -->
+
+  <section class="bg-surface border border-border
+                  rounded-lg p-4 flex flex-wrap
+                  items-center justify-between gap-4">
+
+    <div class="flex items-center gap-4">
+
+      <div class="bg-primary-container rounded-lg
+                  w-12 h-12 flex items-center
+                  justify-center">
+
+        <i class="icon icon-user-plus text-primary text-2xl"></i>
+
+      </div>
+
+      <div>
+
+        <h3 class="font-semibold">
+          Usuario provisional
+        </h3>
+
+        <p class="text-sm text-on-surface-variant">
+          ¿No encuentras tu nombre?
+        </p>
+
+      </div>
+
+    </div>
+
+    <button
+      type="button"
+      (click)="abrirProvisional()"
+      [disabled]="seleccionando() || registrando()"
+      class="bg-primary-container text-primary
+             border border-primary/30 rounded-lg
+             px-4 py-2 cursor-pointer
+             hover:border-primary transition-colors
+             disabled:opacity-50">
+
+      <i class="icon icon-user-plus mr-2"></i>
+      Registrar
+
+    </button>
+
+  </section>
+
+</div>
+
+<!-- ============================================
+     6. VENTANA DE REGISTRO PROVISIONAL
+     ============================================ -->
+
+@if (provisionalAbierto()) {
+
+  <div class="fixed inset-0 z-50 bg-black/70
+              backdrop-blur-sm flex items-center
+              justify-center p-4">
+
+    <section role="dialog"
+             aria-modal="true"
+             aria-labelledby="titulo-provisional"
+             class="bg-surface border border-border
+                    rounded-xl w-full max-w-md
+                    shadow-2xl max-h-[90vh] overflow-y-auto">
+
+      <!-- Encabezado de la ventana -->
+
+      <div class="flex items-center justify-between
+                  border-b border-border p-4">
+
+        <h2 id="titulo-provisional" class="text-lg font-semibold">
+
+          <i class="icon icon-user-plus text-primary mr-2"></i>
+          Usuario provisional
+
+        </h2>
+
+        <button
+          type="button"
+          (click)="cerrarProvisional()"
+          [disabled]="registrando()"
+          aria-label="Cerrar formulario"
+          class="cursor-pointer hover:text-error p-2
+                 disabled:opacity-50">
+
+          <i class="icon icon-x"></i>
+
+        </button>
+
+      </div>
+
+      <!-- Formulario conectado -->
+
+      <form
+        (ngSubmit)="registrarProvisional()"
+        class="p-5 flex flex-col gap-4">
+
+        <p class="text-sm text-on-surface-variant">
+          Registra tus datos cuando el administrador
+          no esté disponible.
+        </p>
+
+        <!-- Nombre completo -->
+
+        <div>
+
+          <label for="nombre-provisional"
+                 class="block text-sm mb-2">
+
+            Nombre completo
+            <span class="text-error">*</span>
+
+          </label>
+
+          <input
+            id="nombre-provisional"
+            name="nombre"
+            type="text"
+            [(ngModel)]="nombre"
+            maxlength="100"
+            required
+            placeholder="Ingresa tus nombres y apellidos"
+            class="w-full bg-background border border-border
+                   rounded-lg p-3 outline-none
+                   focus:border-primary">
+
+        </div>
+
+        <!-- Teléfono -->
+
+        <div>
+
+          <label for="telefono-provisional"
+                 class="block text-sm mb-2">
+
+            Teléfono
+
+          </label>
+
+          <input
+            id="telefono-provisional"
+            name="telefono"
+            type="tel"
+            [(ngModel)]="telefono"
+            maxlength="20"
+            placeholder="Número de teléfono (opcional)"
+            class="w-full bg-background border border-border
+                   rounded-lg p-3 outline-none
+                   focus:border-primary">
+
+        </div>
+
+        <!-- Correo electrónico -->
+
+        <div>
+
+          <label for="correo-provisional"
+                 class="block text-sm mb-2">
+
+            Correo electrónico
+
+          </label>
+
+          <input
+            id="correo-provisional"
+            name="correo"
+            type="email"
+            [(ngModel)]="correo"
+            maxlength="100"
+            placeholder="Correo electrónico (opcional)"
+            class="w-full bg-background border border-border
+                   rounded-lg p-3 outline-none
+                   focus:border-primary">
+
+        </div>
+
+        <!-- Información sobre el registro provisional -->
+
+        <div class="bg-warning-container border border-warning/30
+                    rounded-lg p-3 flex items-start gap-3">
+
+          <i class="icon icon-info text-warning text-xl"></i>
+
+          <p class="text-xs text-warning">
+            El registro provisional quedará sujeto
+            a revisión por parte del administrador.
+          </p>
+
+        </div>
+
+        <!-- Mensajes de error -->
+
+        @if (mensajeError()) {
+
+          <div role="alert"
+               class="bg-error-container border border-error/30
+                      rounded-lg p-3 text-error text-sm">
+
+            <i class="icon icon-alert-circle mr-2"></i>
+
+            {{ mensajeError() }}
+
+          </div>
+
+        }
+
+        <!-- Botones -->
+
+        <div class="flex gap-3">
+
+          <button
+            type="button"
+            (click)="cerrarProvisional()"
+            [disabled]="registrando()"
+            class="flex-1 border border-border rounded-lg
+                   p-3 cursor-pointer hover:border-primary
+                   disabled:opacity-50">
+
+            Cancelar
+
+          </button>
+
+          <button
+            type="submit"
+            [disabled]="registrando() || !nombre.trim()"
+            class="flex-1 bg-primary text-on-primary
+                   rounded-lg p-3 font-semibold cursor-pointer
+                   disabled:opacity-50">
+
+            @if (registrando()) {
+
+              <i class="icon icon-loader-circle
+                        animate-spin mr-2"></i>
+
+              Registrando...
+
+            } @else {
+
+              Registrar
+
+            }
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+  </div>
+
+}

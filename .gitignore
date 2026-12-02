@@ -1,0 +1,14 @@
+.vscode/
+node_modules/
+dist/
+.angular/
+target/
+*.class
+classpath.txt
+.env
+.env.*
+application.properties
+application-local.properties
+*.log
+.DS_Store
+Thumbs.db

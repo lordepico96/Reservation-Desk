@@ -1,0 +1,171 @@
+<div class="min-h-screen bg-background flex flex-col
+            items-center justify-center p-4 gap-5">
+
+  <!-- Tarjeta de inicio de sesión -->
+  <section class="w-full max-w-md bg-surface
+                  border border-border rounded-xl
+                  shadow-2xl p-6 flex flex-col gap-5">
+
+    <!-- Identidad de Reservation Desk -->
+    <div class="flex flex-col items-center gap-3">
+
+      <div class="w-16 h-16 bg-primary-container
+                  rounded-xl flex items-center justify-center">
+
+        <i class="icon icon-shield-check text-primary"
+           style="font-size: 36px;"></i>
+
+      </div>
+
+      <h1 class="text-2xl font-bold">
+        Reservation <span class="text-primary">Desk</span>
+      </h1>
+
+      <p class="text-sm text-on-surface-variant">
+        Acceso administrativo
+      </p>
+
+    </div>
+
+    <hr class="border-border">
+
+    <!-- Formulario de acceso -->
+    <form (ngSubmit)="iniciarSesion()"
+      class="flex flex-col gap-4">
+
+      <h2 class="text-xl font-semibold">
+        Iniciar sesión
+      </h2>
+
+      <!-- Campo de usuario -->
+      <div>
+
+        <label for="usuario" class="block text-sm mb-2">
+          Usuario
+        </label>
+
+        <div class="relative">
+
+          <i class="icon icon-user absolute left-3 top-1/2
+                    -translate-y-1/2 text-on-surface-variant"></i>
+
+          <input
+  id="usuario"
+  name="correo"
+  type="email"
+  [(ngModel)]="correo"
+  autocomplete="username"
+  placeholder="Ingresa tu correo electrónico"
+  required
+  class="w-full bg-background border border-border
+         rounded-lg py-3 pl-10 pr-3 outline-none
+         focus:border-primary">
+
+        </div>
+
+      </div>
+
+      <!-- Campo de contraseña -->
+      <div>
+
+        <label for="contrasena" class="block text-sm mb-2">
+          Contraseña
+        </label>
+
+        <div class="relative">
+
+          <i class="icon icon-lock-keyhole absolute left-3
+                    top-1/2 -translate-y-1/2
+                    text-on-surface-variant"></i>
+
+          <input
+            id="contrasena"
+            name="contrasena"
+            [(ngModel)]="contrasena"
+            [type]="mostrarContrasena() ? 'text' : 'password'"
+            autocomplete="current-password"
+            placeholder="Ingresa tu contraseña"
+            required
+            class="w-full bg-background border border-border
+                   rounded-lg py-3 pl-10 pr-12 outline-none
+                   focus:border-primary">
+
+          <!-- Mostrar u ocultar contraseña -->
+          <button
+            type="button"
+            (click)="alternarContrasena()"
+            [attr.aria-label]="mostrarContrasena()
+              ? 'Ocultar contraseña'
+              : 'Mostrar contraseña'"
+            class="absolute right-3 top-1/2 -translate-y-1/2
+                   text-on-surface-variant hover:text-primary
+                   cursor-pointer">
+
+            <i
+              class="icon"
+              [class.icon-eye]="!mostrarContrasena()"
+              [class.icon-eye-off]="mostrarContrasena()">
+            </i>
+
+          </button>
+
+        </div>
+
+      </div>
+<!-- Mensaje de error de autenticación -->
+@if (mensajeError()) {
+
+  <div class="bg-error-container border border-error/30
+              rounded-lg p-3 text-error text-sm">
+
+    <i class="icon icon-alert-circle mr-2"></i>
+
+    {{ mensajeError() }}
+
+  </div>
+
+}
+      <!-- Botón de inicio de sesión -->
+      <button
+  type="submit"
+  [disabled]="cargando()"
+  class="w-full bg-primary text-on-primary
+         rounded-lg p-3 font-semibold cursor-pointer
+         disabled:opacity-50">
+
+  @if (cargando()) {
+
+    <i class="icon icon-loader-circle animate-spin mr-2"></i>
+    Iniciando sesión...
+
+  } @else {
+
+    <i class="icon icon-log-in mr-2"></i>
+    Iniciar sesión
+
+  }
+
+</button>
+
+    </form>
+
+    <hr class="border-border">
+
+    <!-- Regresar al sistema de portería -->
+    <a routerLink="/inicio"
+       class="text-center text-sm text-on-surface-variant
+              hover:text-primary transition-colors">
+
+      <i class="icon icon-arrow-left mr-2"></i>
+      Volver a portería
+
+    </a>
+
+  </section>
+
+  <!-- Pie de página -->
+  <p class="text-xs text-on-surface-variant text-center">
+    Reservation Desk · Gestión de paquetería
+  </p>
+
+</div>

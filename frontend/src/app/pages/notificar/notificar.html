@@ -1,0 +1,299 @@
+<div class="flex flex-col gap-4">
+
+  <!-- Encabezado -->
+  <section class="hidden md:block">
+    <h1 class="text-3xl font-bold">
+      Registrar <span class="text-primary">notificación</span>
+    </h1>
+
+    <p class="text-on-surface-variant mt-2 text-sm">
+      Registra los paquetes y correspondencia recibidos.
+    </p>
+  </section>
+
+  <!-- Pestañas principales -->
+  <section class="flex gap-2 bg-sidebar border border-border
+                  rounded-lg p-2">
+
+    <button
+      type="button"
+      (click)="seleccionarEnvio('paquete')"
+      [class.bg-primary-container]="tipoEnvio() === 'paquete'"
+      [class.text-primary]="tipoEnvio() === 'paquete'"
+      class="flex-1 p-3 rounded-md cursor-pointer font-medium">
+
+      <i class="icon icon-package mr-2"></i>
+      Paquete
+
+    </button>
+
+    <button
+      type="button"
+      (click)="seleccionarEnvio('correspondencia')"
+      [class.bg-primary-container]="tipoEnvio() === 'correspondencia'"
+      [class.text-primary]="tipoEnvio() === 'correspondencia'"
+      class="flex-1 p-3 rounded-md cursor-pointer font-medium">
+
+      <i class="icon icon-mail mr-2"></i>
+      Correspondencia
+
+    </button>
+
+  </section>
+
+  <!-- Formulario de paquete -->
+@if (tipoEnvio() === 'paquete') {
+
+  <section class="bg-surface border border-border
+                  rounded-lg p-5 flex flex-col gap-4">
+
+    <h2 class="text-xl font-semibold">
+      Datos del paquete
+    </h2>
+
+    <!-- Distribución en dos columnas -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+      <!-- Columna izquierda -->
+      <div class="flex flex-col gap-4">
+
+        <!-- Apartamento -->
+        <div>
+          <label for="apartamento-paquete"
+                 class="block text-sm mb-2">
+            Interior y apartamento
+            <span class="text-error">*</span>
+          </label>
+
+          <input
+            id="apartamento-paquete"
+            type="text"
+            maxlength="4"
+            inputmode="numeric"
+            placeholder="Ej: 3501"
+            class="w-full bg-background border border-border
+                   rounded-lg p-3 outline-none focus:border-primary">
+
+          <p class="text-xs text-on-surface-variant mt-2">
+            Ingresa el código de cuatro dígitos.
+          </p>
+        </div>
+
+        <!-- Código QR -->
+        <div class="bg-background border border-border
+                    rounded-lg p-4 flex items-center gap-4">
+
+          <i class="icon icon-qr-code text-primary text-3xl"></i>
+
+          <div>
+            <p class="font-medium">Código QR</p>
+
+            <p class="text-xs text-on-surface-variant mt-1">
+              Se generará al registrar el paquete.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Columna derecha -->
+      <div class="flex flex-col">
+
+        <p class="text-sm mb-2">
+          Fotografía del paquete
+          <span class="text-error">*</span>
+        </p>
+
+        <label class="flex flex-1 min-h-36 flex-col
+                      items-center justify-center gap-3
+                      border-2 border-dashed border-border
+                      rounded-lg p-4 cursor-pointer
+                      hover:border-primary transition-colors">
+
+          <i class="icon icon-camera text-primary"
+             style="font-size: 36px;"></i>
+
+          <span class="font-medium text-sm">
+            <!-- Texto para computadores -->
+<span class="hidden md:inline">
+  Capturar o seleccionar fotografía
+</span>
+
+<!-- Texto para celulares -->
+<span class="md:hidden">
+  Tomar foto
+</span>
+          </span>
+
+          <span class="text-xs text-on-surface-variant">
+            Evidencia fotográfica obligatoria
+          </span>
+
+          <input type="file"
+                 accept="image/*"
+                 capture="environment"
+                 class="hidden">
+
+        </label>
+
+      </div>
+
+    </div>
+
+    <!-- Botón de notificación -->
+    <button type="button" disabled
+            class="bg-primary text-on-primary rounded-lg
+                   p-3 font-semibold disabled:opacity-50">
+
+      <i class="icon icon-send mr-2"></i>
+      Registrar y notificar por WhatsApp
+
+    </button>
+
+  </section>
+
+}
+  
+
+  <!-- Formulario de correspondencia -->
+  @if (tipoEnvio() === 'correspondencia') {
+
+    <section class="bg-surface border border-border
+                    rounded-lg p-5 flex flex-col gap-4">
+
+      <h2 class="text-xl font-semibold">
+        Datos de correspondencia
+      </h2>
+
+      <!-- Modalidad de correspondencia -->
+      <div class="flex gap-3">
+
+        <button
+          type="button"
+          (click)="seleccionarCorrespondencia('individual')"
+          [class.bg-primary-container]="tipoCorrespondencia() === 'individual'"
+          [class.text-primary]="tipoCorrespondencia() === 'individual'"
+          class="flex-1 border border-border p-3
+                 rounded-lg cursor-pointer">
+
+          <i class="icon icon-user mr-2"></i>
+          Individual
+
+        </button>
+
+        <button
+          type="button"
+          (click)="seleccionarCorrespondencia('masiva')"
+          [class.bg-primary-container]="tipoCorrespondencia() === 'masiva'"
+          [class.text-primary]="tipoCorrespondencia() === 'masiva'"
+          class="flex-1 border border-border p-3
+                 rounded-lg cursor-pointer">
+
+          <i class="icon icon-users mr-2"></i>
+          Masiva
+
+        </button>
+
+      </div>
+
+      <!-- Distribución en dos columnas -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+        <!-- Correspondencia individual -->
+        @if (tipoCorrespondencia() === 'individual') {
+
+          <div>
+            <label for="apartamento-correspondencia"
+                   class="block text-sm mb-2">
+              Interior y apartamento
+            </label>
+
+            <input
+              id="apartamento-correspondencia"
+              type="text"
+              maxlength="4"
+              inputmode="numeric"
+              placeholder="Ej: 3501"
+              class="w-full bg-background border border-border
+                     rounded-lg p-3 outline-none focus:border-primary">
+          </div>
+
+        }
+
+        <!-- Correspondencia masiva -->
+        @if (tipoCorrespondencia() === 'masiva') {
+
+          <div class="bg-primary-container border border-primary/30
+                      rounded-lg p-3 flex items-center gap-4">
+
+            <i class="icon icon-users text-primary"
+               style="font-size: 24px;"></i>
+
+            <div>
+              <p class="text-primary font-semibold">
+                Todos los residentes
+              </p>
+
+              <p class="text-xs text-on-surface-variant">
+                Correspondencia general del conjunto.
+              </p>
+            </div>
+
+          </div>
+
+        }
+
+        <!-- Tipo de correspondencia -->
+        <div>
+          <label for="tipo-correspondencia"
+                 class="block text-sm mb-2">
+            Tipo de correspondencia
+          </label>
+
+          <select
+            id="tipo-correspondencia"
+            class="w-full bg-background border border-border
+                   rounded-lg p-3 outline-none focus:border-primary">
+
+            <option value="">Seleccionar tipo</option>
+            <option value="carta">Carta</option>
+            <option value="documento">Documento</option>
+            <option value="recibo">Recibo de servicios</option>
+            <option value="otro">Otro</option>
+
+          </select>
+        </div>
+
+      </div>
+
+      <!-- Observaciones -->
+      <div>
+        <label for="observaciones" class="block text-sm mb-2">
+          Observaciones
+        </label>
+
+        <textarea
+          id="observaciones"
+          rows="2"
+          placeholder="Información adicional (opcional)"
+          class="w-full bg-background border border-border
+                 rounded-lg p-3 outline-none focus:border-primary">
+        </textarea>
+      </div>
+
+      <!-- Botón de notificación -->
+      <button type="button" disabled
+              class="bg-primary text-on-primary rounded-lg
+                     p-3 font-semibold disabled:opacity-50">
+
+        <i class="icon icon-send mr-2"></i>
+        Registrar y notificar por WhatsApp
+
+      </button>
+
+    </section>
+
+  }
+
+</div>

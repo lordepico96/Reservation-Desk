@@ -1,0 +1,803 @@
+<div class="flex flex-col gap-4 min-w-0">
+
+  <!-- Encabezado -->
+  <section>
+
+    <h1 class="text-3xl font-bold">
+      Historial de <span class="text-primary">registros</span>
+    </h1>
+
+    <p class="text-on-surface-variant mt-2 text-sm">
+      Consulta y controla la trazabilidad de paquetes y correspondencia.
+    </p>
+
+  </section>
+
+  <!-- Panel de filtros -->
+  <section class="bg-surface border border-border
+                  rounded-lg p-4 flex flex-col gap-3">
+
+    <h2 class="font-semibold">
+      <i class="icon icon-filter text-primary mr-2"></i>
+      Filtros de búsqueda
+    </h2>
+
+    <!-- Filtros por periodo -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+
+      <button
+        type="button"
+        (click)="seleccionarPeriodo('hoy')"
+        [class.bg-primary-container]="periodo() === 'hoy'"
+        [class.text-primary]="periodo() === 'hoy'"
+        class="border border-border rounded-lg p-2 cursor-pointer">
+        Hoy
+      </button>
+
+      <button
+        type="button"
+        (click)="seleccionarPeriodo('semana')"
+        [class.bg-primary-container]="periodo() === 'semana'"
+        [class.text-primary]="periodo() === 'semana'"
+        class="border border-border rounded-lg p-2 cursor-pointer">
+        Semana
+      </button>
+
+      <button
+        type="button"
+        (click)="seleccionarPeriodo('mes')"
+        [class.bg-primary-container]="periodo() === 'mes'"
+        [class.text-primary]="periodo() === 'mes'"
+        class="border border-border rounded-lg p-2 cursor-pointer">
+        Mes
+      </button>
+
+      <button
+        type="button"
+        (click)="seleccionarPeriodo('personalizado')"
+        [class.bg-primary-container]="periodo() === 'personalizado'"
+        [class.text-primary]="periodo() === 'personalizado'"
+        class="border border-border rounded-lg p-2 cursor-pointer">
+        Personalizado
+      </button>
+
+    </div>
+
+    <!-- Formulario de búsqueda -->
+    <div class="flex flex-col gap-3">
+
+      @if (periodo() === 'personalizado') {
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+          <div>
+
+            <label for="fecha-inicial" class="block text-sm mb-1">
+              Fecha inicial
+            </label>
+
+            <input
+              id="fecha-inicial"
+              type="date"
+              [ngModel]="fechaDesde()"
+              (ngModelChange)="fechaDesde.set($event); reiniciarPagina()"
+              class="w-full bg-background border border-border
+                     rounded-lg p-2 outline-none
+                     focus:border-primary scheme-dark">
+
+          </div>
+
+          <div>
+
+            <label for="fecha-final" class="block text-sm mb-1">
+              Fecha final
+            </label>
+
+            <input
+              id="fecha-final"
+              type="date"
+              [ngModel]="fechaHasta()"
+              (ngModelChange)="fechaHasta.set($event); reiniciarPagina()"
+              class="w-full bg-background border border-border
+                     rounded-lg p-2 outline-none
+                     focus:border-primary scheme-dark">
+
+          </div>
+
+        </div>
+
+        @if (rangoInvalido()) {
+
+          <p class="text-error text-sm">
+            La fecha inicial no puede superar la fecha final.
+          </p>
+
+        }
+
+      }
+
+      <!-- Filtros adicionales -->
+      <div class="grid grid-cols-1 sm:grid-cols-2
+                  lg:grid-cols-4 gap-3">
+
+        <div>
+
+          <label for="apartamento" class="block text-sm mb-1">
+            Interior y apartamento
+          </label>
+
+          <input
+            id="apartamento"
+            type="text"
+            maxlength="4"
+            inputmode="numeric"
+            placeholder="Ej: 3501"
+            [ngModel]="apartamento()"
+            (ngModelChange)="apartamento.set($event); reiniciarPagina()"
+            class="w-full bg-background border border-border
+                   rounded-lg p-2 outline-none focus:border-primary">
+
+        </div>
+
+        <div>
+
+          <label for="tipo-envio" class="block text-sm mb-1">
+            Tipo de envío
+          </label>
+
+          <select
+            id="tipo-envio"
+            [ngModel]="tipoEnvio()"
+            (ngModelChange)="tipoEnvio.set($event); reiniciarPagina()"
+            class="w-full bg-background border border-border
+                   rounded-lg p-2 outline-none focus:border-primary">
+
+            <option value="">Todos</option>
+            <option value="paquete">Paquete</option>
+            <option value="correspondencia">Correspondencia</option>
+            <option value="masiva">Correspondencia masiva</option>
+
+          </select>
+
+        </div>
+
+        <div>
+
+          <label for="estado" class="block text-sm mb-1">
+            Estado
+          </label>
+
+          <select
+            id="estado"
+            [ngModel]="estado()"
+            (ngModelChange)="estado.set($event); reiniciarPagina()"
+            class="w-full bg-background border border-border
+                   rounded-lg p-2 outline-none focus:border-primary">
+
+            <option value="">Todos</option>
+            <option value="pendiente">Pendiente</option>
+            <option value="entregado">Entregado</option>
+
+          </select>
+
+        </div>
+
+        <div>
+
+          <label for="celador" class="block text-sm mb-1">
+            Celador responsable
+          </label>
+
+          <select
+            id="celador"
+            [ngModel]="celador()"
+            (ngModelChange)="celador.set($event); reiniciarPagina()"
+            class="w-full bg-background border border-border
+                   rounded-lg p-2 outline-none focus:border-primary">
+
+            <option value="">Todos los celadores</option>
+
+            @for (nombre of celadores(); track nombre) {
+
+              <option [value]="nombre">
+                {{ nombre }}
+              </option>
+
+            }
+
+          </select>
+
+        </div>
+
+      </div>
+
+      <!-- Botones de búsqueda -->
+      <div class="flex gap-3">
+
+        <button
+          type="button"
+          (click)="cargarHistorial()"
+          [disabled]="cargando() || rangoInvalido()"
+          class="flex-1 bg-primary text-on-primary
+                 rounded-lg p-2 font-semibold
+                 cursor-pointer disabled:opacity-50">
+
+          <i class="icon icon-search mr-2"></i>
+          Consultar historial
+
+        </button>
+
+        <button
+          type="button"
+          (click)="limpiarFiltros()"
+          class="flex-1 border border-border rounded-lg
+                 p-2 cursor-pointer hover:border-primary
+                 hover:text-primary transition-colors">
+
+          <i class="icon icon-eraser mr-2"></i>
+          Limpiar filtros
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- Panel del historial -->
+  <section class="bg-surface border border-border
+                  rounded-lg overflow-hidden min-w-0">
+
+    <div class="p-4 border-b border-border
+                flex flex-wrap items-center
+                justify-between gap-3">
+
+      <div>
+
+        <h2 class="font-semibold">
+          <i class="icon icon-history text-primary mr-2"></i>
+          Historial de movimientos
+        </h2>
+
+        <p class="text-xs text-on-surface-variant mt-1">
+          {{ totalRegistros() }} registros encontrados
+        </p>
+
+      </div>
+
+      <!-- Exportación pendiente -->
+      <button
+        type="button"
+        disabled
+        class="bg-success-container text-success
+               border border-success/30 rounded-lg
+               px-4 py-2 text-sm font-medium
+               disabled:opacity-50">
+
+        <i class="icon icon-file-spreadsheet mr-2"></i>
+        Exportar Excel
+
+      </button>
+
+    </div>
+
+    <!-- Tabla de registros -->
+    <div class="w-full max-h-64 overflow-x-scroll overflow-y-auto"
+         style="scrollbar-color: #64748B #101823;">
+
+      <table class="w-full min-w-[1800px]
+                    text-sm text-left whitespace-nowrap">
+
+        <thead class="bg-sidebar text-on-surface-variant
+                      sticky top-0 z-10">
+
+          <tr>
+
+            <th class="p-3 font-medium">ID</th>
+            <th class="p-3 font-medium">Apartamento</th>
+            <th class="p-3 font-medium">Residente</th>
+            <th class="p-3 font-medium">Tipo de envío</th>
+            <th class="p-3 font-medium">Descripción</th>
+            <th class="p-3 font-medium">Fecha y hora de recepción</th>
+            <th class="p-3 font-medium">Recibido por</th>
+            <th class="p-3 font-medium">Fecha y hora de entrega</th>
+            <th class="p-3 font-medium">Entregado por</th>
+            <th class="p-3 font-medium">Estado</th>
+            <th class="p-3 font-medium">Acciones</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          @if (cargando()) {
+
+            <tr>
+
+              <td colspan="11" class="p-0">
+
+                <div class="sticky left-0 w-72 p-5
+                            text-center text-on-surface-variant">
+
+                  <i class="icon icon-loader-circle
+                            animate-spin text-primary text-3xl"></i>
+
+                  <p class="mt-2">Consultando historial...</p>
+
+                </div>
+
+              </td>
+
+            </tr>
+
+          } @else if (mensajeError()) {
+
+            <tr>
+
+              <td colspan="11" class="p-0">
+
+                <div class="sticky left-0 w-72 p-5 text-error">
+
+                  {{ mensajeError() }}
+
+                </div>
+
+              </td>
+
+            </tr>
+
+          } @else {
+
+            @for (registro of registrosPaginados(); track $index) {
+
+              <tr class="border-b border-border
+                         hover:bg-surface-elevated">
+
+                <td class="p-3">
+                  {{ registro.idRegistro }}
+                </td>
+
+                <td class="p-3 text-primary font-semibold">
+                  {{ registro.codigoApto }}
+                </td>
+
+                <td class="p-3">
+                  {{ registro.nombreResidente }}
+                </td>
+
+                <td class="p-3">
+                  {{ registro.tipoRegistro }}
+                </td>
+
+                <td class="p-3">
+                  {{ registro.tipoCorrespondencia || registro.modalidad || '—' }}
+                </td>
+
+                <td class="p-3">
+                  {{ registro.fechaRecibido | date:'dd/MM/yyyy HH:mm:ss' }}
+                </td>
+
+                <td class="p-3">
+                  {{ registro.nombreCeladorRecibido || '—' }}
+                </td>
+
+                <td class="p-3">
+                  {{ (registro.fechaEntrega | date:'dd/MM/yyyy HH:mm:ss') || '—' }}
+                </td>
+
+                <td class="p-3">
+                  {{ registro.nombreCeladorEntrega || '—' }}
+                </td>
+
+                <td class="p-3">
+
+                  <span
+                    [class.bg-success-container]="registro.estado === 'Entregado'"
+                    [class.text-success]="registro.estado === 'Entregado'"
+                    [class.bg-warning-container]="registro.estado === 'Pendiente'"
+                    [class.text-warning]="registro.estado === 'Pendiente'"
+                    class="rounded-full px-3 py-1 text-xs">
+
+                    {{ registro.estado }}
+
+                  </span>
+
+                </td>
+
+                <td class="p-3">
+
+                  <button
+                    type="button"
+                    (click)="abrirDetalle(registro)"
+                    class="bg-primary-container text-primary
+                           rounded-lg px-3 py-2 cursor-pointer">
+
+                    <i class="icon icon-eye mr-1"></i>
+                    Detalles
+
+                  </button>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+
+                <td colspan="11" class="p-0">
+
+                  <div class="sticky left-0 w-72 p-5
+                              flex flex-col items-center gap-2
+                              text-on-surface-variant">
+
+                    <i class="icon icon-inbox text-3xl"></i>
+
+                    <p class="text-sm">
+                      No hay registros para estos filtros
+                    </p>
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            }
+
+          }
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- Indicador de desplazamiento -->
+    <div class="px-4 py-2 border-t border-border
+                text-xs text-on-surface-variant">
+
+      <i class="icon icon-arrow-left-right mr-2"></i>
+
+      Desplázate horizontalmente para consultar todas las columnas.
+
+    </div>
+
+    <!-- Paginación -->
+    <div class="border-t border-border p-3
+                flex flex-wrap items-center
+                justify-between gap-3">
+
+      <p class="text-xs text-on-surface-variant">
+
+        Mostrando {{ registrosPaginados().length }}
+        de {{ totalRegistros() }} registros
+
+      </p>
+
+      <div class="flex items-center gap-3">
+
+        <label for="cantidad-registros"
+               class="text-xs text-on-surface-variant">
+
+          Registros por página:
+
+        </label>
+
+        <select
+          id="cantidad-registros"
+          [ngModel]="cantidadPorPagina().toString()"
+          (ngModelChange)="cambiarCantidad($event)"
+          class="bg-background border border-border
+                 rounded-md px-2 py-1 text-sm">
+
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+
+        </select>
+
+        <button
+          type="button"
+          (click)="paginaAnterior()"
+          [disabled]="paginaActual() <= 1"
+          aria-label="Página anterior"
+          class="border border-border rounded-md
+                 px-2 py-1 cursor-pointer disabled:opacity-40">
+
+          <i class="icon icon-chevron-left"></i>
+
+        </button>
+
+        <span class="bg-primary-container text-primary
+                     rounded-md px-3 py-1 text-sm">
+
+          {{ paginaActual() }} / {{ totalPaginas() }}
+
+        </span>
+
+        <button
+          type="button"
+          (click)="paginaSiguiente()"
+          [disabled]="paginaActual() >= totalPaginas()"
+          aria-label="Página siguiente"
+          class="border border-border rounded-md
+                 px-2 py-1 cursor-pointer disabled:opacity-40">
+
+          <i class="icon icon-chevron-right"></i>
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</div>
+
+<!-- Ventana de detalles -->
+@if (detalleAbierto()) {
+
+  @if (registroSeleccionado(); as registro) {
+
+    <div class="fixed inset-0 z-50 bg-black/70
+                backdrop-blur-sm flex items-center
+                justify-center p-4">
+
+      <section role="dialog"
+               aria-modal="true"
+               aria-labelledby="titulo-detalle"
+               class="bg-surface border border-border
+                      rounded-xl w-full max-w-3xl
+                      max-h-[90vh] overflow-y-auto shadow-2xl">
+
+        <!-- Encabezado -->
+        <div class="flex items-center justify-between
+                    border-b border-border p-4">
+
+          <h2 id="titulo-detalle" class="text-xl font-semibold">
+
+            <i class="icon icon-file-text text-primary mr-2"></i>
+            Detalles del envío
+
+          </h2>
+
+          <button
+            type="button"
+            (click)="cerrarDetalle()"
+            aria-label="Cerrar detalles"
+            class="text-on-surface-variant hover:text-error
+                   cursor-pointer p-2">
+
+            <i class="icon icon-x text-xl"></i>
+
+          </button>
+
+        </div>
+
+        <div class="p-5 flex flex-col gap-4">
+
+          <!-- Apartamento y estado -->
+          <div class="flex items-center justify-between">
+
+            <h3 class="text-xl text-primary font-bold">
+
+              Apartamento {{ registro.codigoApto }}
+
+            </h3>
+
+            <span
+              [class.bg-success-container]="registro.estado === 'Entregado'"
+              [class.text-success]="registro.estado === 'Entregado'"
+              [class.bg-warning-container]="registro.estado === 'Pendiente'"
+              [class.text-warning]="registro.estado === 'Pendiente'"
+              class="rounded-full px-3 py-1 text-sm">
+
+              {{ registro.estado }}
+
+            </span>
+
+          </div>
+
+          <!-- Información general -->
+          <div class="grid grid-cols-1 gap-4"
+               [class.md:grid-cols-2]="registro.tipoRegistro === 'Paquete'">
+
+            <div class="bg-background border border-border
+                        rounded-lg p-4 flex flex-col gap-3">
+
+              <h3 class="font-semibold text-primary">
+                Información del envío
+              </h3>
+
+              <div>
+                <p class="text-xs text-on-surface-variant">ID del registro</p>
+                <p>{{ registro.idRegistro }}</p>
+              </div>
+
+              <div>
+                <p class="text-xs text-on-surface-variant">Residente</p>
+                <p>{{ registro.nombreResidente }}</p>
+              </div>
+
+              <div>
+                <p class="text-xs text-on-surface-variant">Tipo de envío</p>
+                <p>{{ registro.tipoRegistro }}</p>
+              </div>
+
+              <div>
+                <p class="text-xs text-on-surface-variant">Descripción</p>
+                <p>{{ registro.tipoCorrespondencia || '—' }}</p>
+              </div>
+
+              <div>
+                <p class="text-xs text-on-surface-variant">Modalidad</p>
+                <p>{{ registro.modalidad || '—' }}</p>
+              </div>
+
+            </div>
+
+            <!-- Evidencias exclusivas de paquetes -->
+            @if (registro.tipoRegistro === 'Paquete') {
+
+              <div class="flex flex-col gap-3">
+
+                <div class="bg-background border border-border
+                            rounded-lg flex-1 min-h-36
+                            flex flex-col items-center
+                            justify-center gap-3 p-4">
+
+                  <i class="icon icon-image
+                            text-on-surface-variant text-4xl"></i>
+
+                  <p class="text-sm text-on-surface-variant">
+                    Evidencia fotográfica
+                  </p>
+
+                  <p class="text-xs text-on-surface-variant">
+                    Consulta pendiente de conexión
+                  </p>
+
+                </div>
+
+                <div class="bg-background border border-border
+                            rounded-lg p-3 flex items-center gap-3">
+
+                  <i class="icon icon-qr-code text-primary text-3xl"></i>
+
+                  <div>
+
+                    <p class="font-medium">Código QR</p>
+
+                    <p class="text-xs text-on-surface-variant">
+                      Consulta pendiente de conexión
+                    </p>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            }
+
+          </div>
+
+          <!-- Trazabilidad -->
+          <h3 class="font-semibold">
+
+            <i class="icon icon-history text-primary mr-2"></i>
+            Trazabilidad del envío
+
+          </h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+
+            <!-- Recepción -->
+            <div class="bg-background border border-border
+                        rounded-lg p-3 flex flex-col gap-2">
+
+              <i class="icon icon-package text-primary text-xl"></i>
+
+              <p class="font-medium">Recepción</p>
+
+              <p class="text-xs text-on-surface-variant">
+
+                Fecha y hora:
+                {{ registro.fechaRecibido | date:'dd/MM/yyyy HH:mm:ss' }}
+
+              </p>
+
+              <p class="text-xs text-on-surface-variant">
+
+                Recibido por:
+                {{ registro.nombreCeladorRecibido || '—' }}
+
+              </p>
+
+            </div>
+
+            <!-- Notificación -->
+            <div class="bg-background border border-border
+                        rounded-lg p-3 flex flex-col gap-2">
+
+              <i class="icon icon-message-circle text-success text-xl"></i>
+
+              <p class="font-medium">Notificación</p>
+
+              <p class="text-xs text-on-surface-variant">
+                Medio: WhatsApp
+              </p>
+
+              <p class="text-xs text-on-surface-variant">
+
+                Estado:
+                {{ registro.estadoNotificacion || '—' }}
+
+              </p>
+
+              <p class="text-xs text-on-surface-variant">
+
+                Fecha:
+                {{ (registro.fechaNotificacion | date:'dd/MM/yyyy HH:mm:ss') || '—' }}
+
+              </p>
+
+            </div>
+
+            <!-- Entrega -->
+            <div class="bg-background border border-border
+                        rounded-lg p-3 flex flex-col gap-2">
+
+              <i class="icon icon-package-check text-success text-xl"></i>
+
+              <p class="font-medium">Entrega</p>
+
+              <p class="text-xs text-on-surface-variant">
+
+                Fecha y hora:
+                {{ (registro.fechaEntrega | date:'dd/MM/yyyy HH:mm:ss') || '—' }}
+
+              </p>
+
+              <p class="text-xs text-on-surface-variant">
+
+                Entregado por:
+                {{ registro.nombreCeladorEntrega || '—' }}
+
+              </p>
+
+              <p class="text-xs text-on-surface-variant">
+
+                Método:
+                {{ registro.metodoEntrega || '—' }}
+
+              </p>
+
+            </div>
+
+          </div>
+
+          <button
+            type="button"
+            (click)="cerrarDetalle()"
+            class="bg-primary text-on-primary rounded-lg
+                   p-3 font-semibold cursor-pointer">
+
+            Cerrar detalles
+
+          </button>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  }
+
+}

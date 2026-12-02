@@ -1,0 +1,46 @@
+@import "tailwindcss";
+@import "lucide-static/font/lucide.css";
+
+/* Paleta original de Reservation Desk */
+@theme {
+  --color-background: #0B1117;
+  --color-on-background: #F1F5F9;
+  --color-sidebar: #101823;
+  --color-on-sidebar: #F1F5F9;
+  --color-surface: #162233;
+  --color-on-surface: #F1F5F9;
+  --color-surface-elevated: #1C2B40;
+  --color-on-surface-elevated: #F1F5F9;
+  --color-on-surface-variant: #94A3B8;
+  --color-border: #24364B;
+  --color-primary: #00D4FF;
+  --color-on-primary: #0B1117;
+  --color-secondary: #008CFF;
+  --color-on-secondary: #0B1117;
+  --color-primary-container: #0A2E44;
+  --color-on-primary-container: #00D4FF;
+  --color-success: #22C55E;
+  --color-on-success: #0B1117;
+  --color-success-container: #0D2B22;
+  --color-on-success-container: #22C55E;
+  --color-warning: #F59E0B;
+  --color-on-warning: #0B1117;
+  --color-warning-container: #2D2212;
+  --color-on-warning-container: #F59E0B;
+  --color-error: #EF4444;
+  --color-on-error: #0B1117;
+  --color-error-container: #31171F;
+  --color-on-error-container: #EF4A4A;
+  --color-info: #38BDF8;
+  --color-on-info: #0B1117;
+  --color-info-container: #0D273B;
+  --color-on-info-container: #38BDF8;
+}
+
+/* Estilos generales de la aplicación */
+body {
+  margin: 0;
+  background-color: var(--color-background);
+  color: var(--color-on-background);
+  font-family: 'Inter', sans-serif;
+}
